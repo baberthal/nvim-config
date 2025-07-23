@@ -1,0 +1,174 @@
+global !p
+from vimsnippets import foldmarker, make_box, get_comment_format
+endglobal
+
+snippet init "initialize a project" b
+cmake_minimum_required(VERSION ${1:3.2.0})
+project(${2:ProjectName})
+
+find_package(${3:library})
+
+include_directories(${$3_INCLUDE_DIRS})
+
+add_subdirectory(${0:src})
+
+add_executable($2)
+
+target_link_libraries($2 ${$3_LIBRARIES})
+endsnippet
+
+snippet proj "project" b
+project(${1:name})$0
+endsnippet
+
+snippet min "cmake_minimum_required" b
+cmake_minimum_required(VERSION ${1:3.2.0})$0
+endsnippet
+
+snippet include "include_directories" b
+include_directories(${${1:include_dir}})$0
+endsnippet
+
+snippet inc "include(Module)" b
+include(${1:Module})$0
+endsnippet
+
+snippet find "find_package" b
+find_package(${1:library} ${2:REQUIRED})$0
+endsnippet
+
+snippet glob "file(GLOB..." b
+file(GLOB ${1:srcs} *.${2:cpp})$0
+endsnippet
+
+snippet subdir "add_subdirectory" b
+add_subdirectory(${1:src})$0
+endsnippet
+
+snippet lib "add_library" b
+add_library(${1:lib} ${${2:srcs}})$0
+endsnippet
+
+snippet link "target_link_libraries" b
+target_link_libraries(${1:bin} ${2:somelib})$0
+endsnippet
+
+snippet exe "add_executable" b
+add_executable(${1:bin})$0
+endsnippet
+
+snippet set "set" b
+set(${1:var} ${2:val})$0
+endsnippet
+
+snippet dep "add_dependencies" b
+add_dependencies(${0:target}
+	${1:dep}
+)
+endsnippet
+
+snippet Ext_url "ExternalProject_Add(url)" b
+include(ExternalProject)
+ExternalProject_Add(${1:googletest}
+	URL ${2:http://googletest.googlecode.com/files/gtest-1.7.0.zip}
+	URL_HASH SHA1=${3:f85f6d2481e2c6c4a18539e391aa4ea8ab0394af}
+	SOURCE_DIR "${4:${CMAKE_BINARY_DIR}/gtest-src}"
+	BINARY_DIR "${0:${CMAKE_BINARY_DIR}/gtest-build}"
+	CONFIGURE_COMMAND ""
+	BUILD_COMMAND     ""
+	INSTALL_COMMAND   ""
+	TEST_COMMAND      ""
+)
+endsnippet
+
+snippet Ext_git "ExternalProject_Add(git)" b
+include(ExternalProject)
+ExternalProject_Add(${1:googletest}
+	GIT_REPOSITORY    ${2:https://github.com/google/googletest.git}
+	GIT_TAG           ${3:master}
+	SOURCE_DIR        "${4:${CMAKE_BINARY_DIR}/googletest-src}"
+	BINARY_DIR        "${0:${CMAKE_BINARY_DIR}/googletest-build}"
+	CONFIGURE_COMMAND ""
+	BUILD_COMMAND     ""
+	INSTALL_COMMAND   ""
+	TEST_COMMAND      ""
+)
+endsnippet
+
+snippet props "Properties " b
+set_target_properties(${1:target}
+	${2:properties} ${3:compile_flags}
+	${0:"-O3 -Wall -pedantic"}
+)
+endsnippet
+
+snippet test "add_test" b
+add_test(${1:ATestName} ${0:testCommand --options})
+endsnippet
+
+snippet if "cmake if" b
+if(${1:condition})
+	$2
+endif($1)$0
+endsnippet
+
+snippet fun "function" b
+function(${1:function_name} ${2:args...})
+	$0
+endfunction($1)
+endsnippet
+
+snippet opt "option" b
+option(${1:option} "${2:docstring}" ${3:ON})$0
+endsnippet
+
+snippet macro "macro definition" bs
+macro(${1:macro_name}${2: ${3:args...}})
+	$0
+endmacro($1)
+endsnippet
+
+snippet for "foreach..." b
+foreach(${1:var} ${${2:list}})
+	$0
+endforeach()
+endsnippet
+
+snippet str "string(...)" b
+string(${1:action} $2)$0
+endsnippet
+
+snippet message "message" b
+message(${1:STATUS|FATAL_ERROR} ${2:text})$0
+endsnippet
+
+snippet module "Module Header" b
+`!p
+if not snip.c:
+	width = int(vim.eval("&textwidth")) or 80
+box = make_box(len(t[1]), width)
+snip.rv = box[0]
+snip += box[1]
+`${1:`!v expand('%:t')`}`!p
+box = make_box(len(t[1]), width)
+snip.rv = box[2]
+snip += box[3]`
+#
+# ${2:${VISUAL:Module Description}}$0
+endsnippet
+
+snippet setc "set cache entry" b
+set(${1:variable} ${2:value} CACHE ${3:Type} "${4:Doc String}"${5: FORCE})$0
+endsnippet
+
+snippet list "List Actions" b
+list(${1:ACTION} $2)$0
+endsnippet
+
+snippet gp "get_property" b
+get_property(${1:variable} ${2:scope} PROPERTY ${3:$1})$0
+endsnippet
+
+snippet gpg "get_property GLOBAL" b
+get_property(${1:variable} GLOBAL PROPERTY ${2:$1})$0
+endsnippet

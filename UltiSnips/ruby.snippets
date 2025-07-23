@@ -1,0 +1,382 @@
+# Global Snippet Helpers
+
+global !p
+
+from helpers.path_utils import RelativeFilePath
+from helpers.vimsupport import GetCurrentBufferFilepath, GetIntValue
+import ruby_snippet_helpers as rbsnips
+
+def undent(snip, string):
+    snip.unshift()
+    snip += "{0}".format(string)
+
+
+endglobal
+
+snippet req "require" b
+require "$1"$0
+endsnippet
+
+snippet reqr "require_relative" b
+require_relative "$1"$0
+endsnippet
+
+snippet rdLL "disable rubocop line length" w
+# rubocop:disable Metrics/LineLength
+endsnippet
+
+snippet rdAbc "disable rubocop abc size" w
+# rubocop:disable Metrics/AbcSize
+endsnippet
+
+snippet rdMl "rubocop:disable Metrics/MethodLength" w
+# rubocop:disable Metrics/MethodLength
+endsnippet
+
+snippet rdAM "rubocop:disable Metrics/MethodLength,AbcSize" w
+# rubocop:disable Metrics/MethodLength,AbcSize
+endsnippet
+
+snippet rd "rubocop:disable" w
+# rubocop:disable ${1}$0
+endsnippet
+
+snippet rea "rubocop:enable All" w
+# rubocop:enable all$0
+endsnippet
+
+snippet re "rubocop:enable" w
+# rubocop:enable $0
+endsnippet
+
+snippet aliasm "alias_method" w
+alias_method :${1:new_name}, :${2:old_name}$0
+endsnippet
+
+snippet alias "alias" w
+alias ${1:new_name} ${2:old_name}$0
+endsnippet
+
+snippet claself "class << self" w
+class << self
+	$1
+end$0
+endsnippet
+
+snippet claself; "class << self; ...; end" w
+class << self; $1; end$0
+endsnippet
+
+snippet inc "include '[Module]'" b
+include ${1:Module}$0
+endsnippet
+
+snippet ext "extend '[Module]'" b
+extend ${1:Module}$0
+endsnippet
+
+snippet ecla "error class" b
+class ${1:MyErrorClass} < ${2:StandardError}${3:; }${3/(; )/(?1::\t)/}$4${3/(; )/(?1::\n)/}end
+endsnippet
+
+snippet fsl "frozen_string_literal: true" b
+# frozen_string_literal: true
+$0
+endsnippet
+
+snippet ar "attr_reader" w
+attr_reader :${0:attribute}
+endsnippet
+
+snippet aw "attr_writer" w
+attr_writer :${0:attribute}
+endsnippet
+
+snippet aa "attr_accessor" w
+attr_accessor :${0:attribute}
+endsnippet
+
+snippet ar: "attr_reader (with documentation)" b
+# $4
+${2:# @return [${3:Type}]}
+attr_reader :${1:attribute}$0
+endsnippet
+
+snippet aw: "attr_writer (with documentation)" b
+# $4
+${2:# @return [${3:Type}]}
+attr_writer :${1:attribute}$0
+endsnippet
+
+snippet aa: "attr_accessor (with documentation)" b
+# $4
+${2:# @return [${3:Type}]}
+attr_accessor :${1:attribute}$0
+endsnippet
+
+snippet au "autoload" b
+autoload :${1:Constant}${2:, "${3:path}"}$0
+endsnippet
+
+snippet group "Yard Group/End Group Block" bm
+# @!group ${1:name} {{{
+${VISUAL:Contents}$0
+# @!endgroup }}}
+endsnippet
+
+snippet @p "@param [Type] {docstring}" w
+@param ${1:name} [${2:Type}] $0
+endsnippet
+
+snippet #p "@param [Type] {docstring}" b
+# @param ${1:name} [${2:Type}] $0
+endsnippet
+
+snippet @ov "@overload ..." mb
+# @overload ${1:signature($2)}
+#   @p$3
+$4
+endsnippet
+
+snippet @r "@return" w
+@return [${1:Type}]${0: }
+endsnippet
+
+snippet @ex "@example" w
+@example
+endsnippet
+
+# old impl
+# module ${1:`!v substitute(vim_snippets#Filename(), '\(_\|^\)\(.\)', '\u\2', 'g')`}
+# 	$0
+# end
+
+snippet mod "module ... end" mb
+module ${1:`!p snip.rv = rbsnips.Classify(snip.basename)`}
+	${VISUAL}$0
+end
+endsnippet
+
+snippet modc "module ... end" mb
+module ${1:`!p snip.rv = rbsnips.Classify(snip.basename)`}
+	$0
+
+	module ClassMethods
+	$4
+	end
+end
+endsnippet
+
+snippet concern "ActiveSupport::Concern" bm
+module ${1:`!p snip.rv = rbsnips.Classify(snip.basename)`}
+	extend ActiveSupport::Concern
+	${2:
+	included do
+		$3
+	end
+	}$0
+	module ClassMethods
+	$4
+	end
+end
+endsnippet
+
+snippet @attr "Attribute documentation" w
+# @!attribute [${1:r|w|rw}] ${2:attribute_name}
+${3:#   @return [${4:Type}]} $0
+endsnippet
+
+snippet @o "option documentation" w
+@option ${1:options} [${2:Type}] :${3:option_name} $0
+endsnippet
+
+snippet #o "option documentation, with commentstring" w
+# @option ${1:options} [${2:Type}] :${3:option_name} $0
+endsnippet
+
+snippet mf "module_function" b
+module_function $0
+endsnippet
+
+snippet cl "class ... end" b
+class ${1:`!p snip.rv = rbsnips.Classify(snip.basename)`}
+	$0
+end
+endsnippet
+
+snippet cla "class ... end" b
+class ${1:`!p snip.rv = rbsnips.Classify(snip.basename)`}
+	$0
+end
+endsnippet
+
+snippet clai "class ... def initialize(...) ... end" b
+class ${1:`!p snip.rv = rbsnips.Classify(snip.basename)`}
+	def initialize(${2:args})
+		$0
+	end
+end
+endsnippet
+
+snippet cla< "class ... < ParentClass ... def initialize(...) ... end" b
+class ${1:`!p snip.rv = rbsnips.Classify(snip.basename)`} < ${2:ParentClass}
+	def initialize(${3:args})
+		${4:super}
+		$0
+	end
+end
+endsnippet
+
+snippet priv "private " ms
+`!p undent(snip, "private")`
+
+$0
+endsnippet
+
+snippet prot "protected" ms
+`!p undent(snip, "protected")`
+
+$0
+endsnippet
+
+snippet ret "return {}" b
+return $0
+endsnippet
+
+snippet memo "memoized property getter" b
+def ${1:name}
+	@$1 ||= ${2:value}
+end$0
+endsnippet
+
+snippet if
+if ${1:condition}
+	${0:${VISUAL}}
+end
+endsnippet
+snippet ife
+if ${1:condition}
+	${2:${VISUAL}}
+else
+	${0}
+end
+endsnippet
+snippet eif
+elsif ${1:condition}
+	${0:${VISUAL}}
+endsnippet
+snippet ifee
+if ${1:condition}
+	$2
+elsif ${3:condition}
+	$4
+else
+	$0
+end
+endsnippet
+snippet unless
+unless ${1:condition}
+	${0:${VISUAL}}
+end
+endsnippet
+snippet unlesse
+unless ${1:condition}
+	$2
+else
+	$0
+end
+endsnippet
+snippet unlesee
+unless ${1:condition}
+	$2
+elsif ${3:condition}
+	$4
+else
+	$0
+end
+endsnippet
+snippet wh
+while ${1:condition}
+	${0:${VISUAL}}
+end
+endsnippet
+
+#######################
+#  Skeleton Snippets  #
+#######################
+
+snippet _skel "Default Skeleton" mb
+# frozen_string_literal: true
+`!p
+i = 0
+for component in rbsnips.ExtractClassPath(path)[0:-1]:
+    snip += ('module %s' % rbsnips.Classify(component))
+    snip.shift()
+    i += 1
+snip += ''`${VISUAL}$0`!p
+snip.shift(i - 1)
+for j in range(i, 0, -1):
+    snip += 'end'
+    snip.unshift()
+`
+endsnippet
+
+snippet _class "Class Skeleton" mb
+# frozen_string_literal: true
+`!p
+i = 0
+for component in rbsnips.ExtractClassPath(path)[0:-1]:
+    snip += ('module %s' % rbsnips.Classify(component))
+    snip >> 1
+    i += 1
+snip += ''`class ${1:`!p snip.rv = rbsnips.Classify(snip.basename)`}`!p
+snip.shift(i + 1); snip += ''`$0`!p
+snip >> i
+for j in range(i + 1, 0, -1):
+    snip += 'end'
+    snip << 1
+`
+endsnippet
+
+snippet _module "Module Skeleton" b
+# frozen_string_literal: true
+`!p
+i = 0
+for component in rbsnips.ExtractClassPath(path)[0:-1]:
+    snip += ('module %s' % rbsnips.Classify(component))
+    snip >> 1
+    i += 1
+snip += ''`module ${1:`!p snip.rv = rbsnips.Classify(snip.basename)`}`!p
+snip.shift(i + 1); snip += ''`$0`!p
+snip >> i
+for j in range(i + 1, 0, -1):
+    snip += 'end'
+    snip << 1
+`
+endsnippet
+
+snippet _spec "Spec snippet" b
+# frozen_string_literal: true
+
+RSpec.describe ${1:`!p snip.rv = rbsnips.ClassifySpec(path)`} do
+	$0
+end
+endsnippet
+
+snippet _spec_support "Spec support module Skeleton" mb
+# frozen_string_literal: true
+
+module Spec
+	module ${1:`!p snip.rv = rbsnips.Classify(snip.basename)`}
+		${VISUAL}$0
+	end
+end
+endsnippet
+
+snippet ifmain "Run file if it is main" b
+if \$0 == __FILE__
+$0
+end
+endsnippet
+
+# vim: set ts=8 sw=8 tw=80 ft=snippets noet :
