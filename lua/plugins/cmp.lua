@@ -61,6 +61,19 @@ cmp.setup.cmdline(':', {
   })
 })
 
+-- Settings for UltiSnips snippets
+
+vim.g.snips_author = 'J. Morgan Lieberthal'
+vim.g.snips_email = 'morgan@jmorgan.org'
+vim.g.snips_github = 'https://github.com/baberthal'
+
+vim.g.ultisnips_javascript = {
+  ['keyword-spacing'] = 'always',
+  ['semi'] = 'always',
+  ['space-before-function-paren'] = 'never',
+}
+
+
 local capabilities = require('cmp_nvim_lsp').default_capabilities()
 vim.lsp.config('*', {
   capabilities = capabilities
@@ -71,7 +84,8 @@ vim.api.nvim_create_autocmd('LspAttach', {
   callback = function(args)
     local client = assert(vim.lsp.get_client_by_id(args.data.client_id))
     -- Auto-format ("lint") on save.
-    if not client:supports_method('textDocument/willSaveWaitUntil')
+    if not (client.name == 'ts_ls') and
+        not client:supports_method('textDocument/willSaveWaitUntil')
         and client:supports_method('textDocument/formatting') then
       vim.api.nvim_create_autocmd('BufWritePre', {
         group = vim.api.nvim_create_augroup('jml.lsp', { clear = false }),
@@ -94,15 +108,43 @@ vim.lsp.enable('clangd')
 
 -- js (work)
 vim.lsp.enable('ts_ls')
--- vim.lsp.config('eslint', {
---   on_attach = function(client, bufnr)
---     vim.api.nvim_create_autocmd("BufWritePre", {
---       buffer = bufnr,
---       command = "LspEslintFixAll",
---     })
---   end,
--- })
+local eslint_base_on_attach = vim.lsp.config.eslint.on_attach
+vim.lsp.config('eslint', {
+  settings = {
+    codeActionOnSave = {
+      enable = false,
+      mode = "all",
+    },
+    format = false,
+  },
+
+  on_attach = function(client, bufnr)
+    if not eslint_base_on_attach then return end
+
+    -- TODO: overrideConfigFile if .eslintstylerc.js exists in root
+    eslint_base_on_attach(client, bufnr)
+    vim.api.nvim_create_autocmd("BufWritePre", {
+      buffer = bufnr,
+      command = "LspEslintFixAll",
+    })
+
+    if vim.fn.filereadable(".eslintstylerc.js") then
+      client.config.settings.overrideConfigFile = ".eslintstylerc.js"
+      client.notify('workspace/didChangeConfiguration', {
+        settings = client.config.settings,
+      })
+    end
+  end,
+})
 vim.lsp.enable('eslint')
+vim.lsp.config('jsonls', {
+  settings = {
+    json = {
+      schemas = require('schemastore').json.schemas(),
+      validate = { enable = true },
+    },
+  },
+})
 vim.lsp.enable('jsonls')
 -- python
 vim.lsp.config('pyright', {
@@ -119,8 +161,8 @@ vim.lsp.config('pyright', {
     -- },
   },
 })
-vim.lsp.config('ruff', {
-})
+-- vim.lsp.config('ruff', {
+-- })
 vim.lsp.enable({ 'pyright', 'ruff' })
 
 -- elixir
@@ -169,9 +211,9 @@ vim.lsp.config('lua_ls', {
       workspace = {
         checkThirdParty = false,
         library = {
-          vim.env.VIMRUNTIME
+          vim.env.VIMRUNTIME,
           -- Depending on the usage, you might want to add additional paths here.
-          -- "${3rd}/luv/library"
+          "${3rd}/luv/library"
           -- "${3rd}/busted/library",
         }
         -- or pull in all of 'runtimepath'. NOTE: this is a lot slower and will cause issues when working on your own configuration (see https://github.com/neovim/nvim-lspconfig/issues/3189)
@@ -204,17 +246,12 @@ vim.lsp.handlers["textDocument/publishDiagnostics"] = vim.lsp.with(
 -- )
 -- vim.diagnostic.open_float(0, { scope='line' })
 
--- bind F9 to "show diagnostic on current line"
-vim.keymap.set('n', '<F9>', function()
-  vim.diagnostic.open_float({ scope = 'line', border = 'single' })
-end)
-
 -- configure diagnostics via nvim_lint
 local lint = require('lint')
 lint.linters_by_ft = {
-  python = { "ruff", "mypy" },
+  python = { "mypy" },
 }
-vim.api.nvim_create_autocmd({ "BufWritePost" }, {
+vim.api.nvim_create_autocmd({ "BufWritePost", "InsertLeave", "BufEnter" }, {
   callback = function()
     lint.try_lint()
   end,
