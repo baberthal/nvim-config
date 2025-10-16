@@ -100,14 +100,18 @@ vim.api.nvim_create_autocmd('LspAttach', {
 
 -- configure used language servers
 
--- c,c++
+vim.lsp.enable('ansiblels')
+
 vim.lsp.config('clangd', {
   cmd = { 'clangd', '--query-driver', '/home/morgan/.platformio/packages/*' }
 })
 vim.lsp.enable('clangd')
 
--- js (work)
-vim.lsp.enable('ts_ls')
+vim.lsp.config('elixirls', {
+  cmd = { "/home/morgan/.local/share/elixir-ls/language_server.sh" }
+})
+vim.lsp.enable('elixirls')
+
 local eslint_base_on_attach = vim.lsp.config.eslint.on_attach
 vim.lsp.config('eslint', {
   settings = {
@@ -137,6 +141,7 @@ vim.lsp.config('eslint', {
   end,
 })
 vim.lsp.enable('eslint')
+
 vim.lsp.config('jsonls', {
   settings = {
     json = {
@@ -146,58 +151,6 @@ vim.lsp.config('jsonls', {
   },
 })
 vim.lsp.enable('jsonls')
--- python
-vim.lsp.config('pyright', {
-  settings = {
-    pyright = {
-      -- Using Ruff's import organizer
-      disableOrganizeImports = true,
-    },
-    -- python = {
-    --   analysis = {
-    --     -- Ignore all files for analysis to exclusively use Ruff for linting
-    --     ignore = { '*' },
-    --   },
-    -- },
-  },
-})
--- vim.lsp.config('ruff', {
--- })
-vim.lsp.enable({ 'pyright', 'ruff' })
-
--- elixir
-vim.lsp.config('elixirls', {
-  cmd = { "/home/morgan/.local/share/elixir-ls/language_server.sh" }
-})
-vim.lsp.enable('elixirls')
--- rust
-vim.lsp.config('rust_analyzer', {
-  settings = {
-    ['rust-analyzer'] = {
-      cargo = {
-        allTargets = false
-      }
-    }
-  }
-})
-vim.lsp.enable('rust_analyzer')
-
--- verilog/other hdls
-vim.lsp.config('verible', {
-  cmd = { 'verible-verilog-ls', '--rules_config_search' },
-  on_attach = function(client, bufnr)
-    vim.api.nvim_create_autocmd("BufWritePre", {
-      buffer = bufnr,
-      callback = function(ev)
-        vim.lsp.buf.format({ async = false })
-      end,
-    })
-  end,
-  -- root_dir = function(fname)
-  --   return require("lspconfig.util").find_git_ancestor(fname)
-  -- end
-})
-vim.lsp.enable('verible')
 
 vim.lsp.config('lua_ls', {
   on_init = function(client)
@@ -226,6 +179,46 @@ vim.lsp.config('lua_ls', {
   }
 })
 vim.lsp.enable('lua_ls')
+
+vim.lsp.config('pyright', {
+  settings = {
+    pyright = {
+      -- Using Ruff's import organizer
+      disableOrganizeImports = true,
+    },
+  },
+})
+vim.lsp.enable('pyright')
+
+vim.lsp.enable('ruff')
+
+vim.lsp.config('rust_analyzer', {
+  settings = {
+    ['rust-analyzer'] = {
+      cargo = {
+        allTargets = false
+      }
+    }
+  }
+})
+vim.lsp.enable('rust_analyzer')
+
+vim.lsp.enable('ts_ls')
+
+vim.lsp.config('verible', {
+  cmd = { 'verible-verilog-ls', '--rules_config_search' },
+  on_attach = function(client, bufnr)
+    vim.api.nvim_create_autocmd("BufWritePre", {
+      buffer = bufnr,
+      callback = function(ev)
+        vim.lsp.buf.format({ async = false })
+      end,
+    })
+  end,
+})
+vim.lsp.enable('verible')
+
+vim.lsp.enable('yamlls')
 
 -- configure better diagnostics
 vim.lsp.handlers["textDocument/publishDiagnostics"] = vim.lsp.with(

@@ -94,7 +94,7 @@ vim.g.ruby_indent_assignment_style = 'variable'
 -- vim.g.used_javascript_libs = ''
 -- vim.g.vim_json_syntax_conceal = 0
 
-vim.g.NERDTreeIgnore = {"\\~$", "__pycache__"}
+vim.g.NERDTreeIgnore = { "\\~$", "__pycache__" }
 
 vim.g.projectionist_heuristics = {
   ["include/*.h"] = {
@@ -256,4 +256,10 @@ vim.api.nvim_create_autocmd("ColorScheme", {
     vim.api.nvim_set_hl(0, "@keyword.import", { link = "Include" })
     vim.api.nvim_set_hl(0, "@keyword.tsx", { link = "Identifier" })
   end,
+})
+
+vim.filetype.add({
+  extension = {
+    yml = 'yaml.ansible'
+  }
 })
