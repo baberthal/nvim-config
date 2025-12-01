@@ -33,6 +33,9 @@ Plug 'mfussenegger/nvim-lint'
 Plug 'hrsh7th/nvim-cmp'
 Plug 'b0o/schemastore.nvim'
 Plug 'lbrayner/vim-rzip'
+Plug 'github/copilot.vim'
+Plug 'olimorris/codecompanion.nvim'
+Plug 'ravitemer/mcphub.nvim', { 'do': 'npm i -g --prefix ~/.local mcp-hub@latest' }
 
 Plug 'nvim-lualine/lualine.nvim'
 Plug 'nvim-tree/nvim-web-devicons'
@@ -99,6 +102,7 @@ lua require('statusline')
 lua require('mappings')
 
 " exec 'luafile ' . stdpath("config") . '/lua/config.lua'
+lua require('plugins.codecompanion')
 lua require('plugins.cmp')
 lua require('plugins.treesitter')
 

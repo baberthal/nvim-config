@@ -1,6 +1,7 @@
 -- Set up nvim-cmp.
 local cmp = require 'cmp'
 
+
 cmp.setup({
   snippet = {
     expand = function(args)
@@ -42,6 +43,11 @@ cmp.setup.filetype('gitcommit', {
     { name = 'buffer' },
   })
 })
+cmp.setup.filetype('codecompanion', {
+  sources = cmp.config.sources({
+    { name = 'codecompanion' },
+  })
+})
 
 -- Use buffer source for `/` and `?` (if you enabled `native_menu`, this won't work anymore).
 cmp.setup.cmdline({ '/', '?' }, {
@@ -79,8 +85,11 @@ vim.lsp.config('*', {
   capabilities = capabilities
 })
 
+
+local lspgroup = vim.api.nvim_create_augroup('jml.lsp', { clear = true })
+-- Auto-format on save for LSP clients that support formatting
 vim.api.nvim_create_autocmd('LspAttach', {
-  group = vim.api.nvim_create_augroup('jml.lsp', {}),
+  group = lspgroup,
   callback = function(args)
     local client = assert(vim.lsp.get_client_by_id(args.data.client_id))
     -- Auto-format ("lint") on save.
@@ -100,7 +109,7 @@ vim.api.nvim_create_autocmd('LspAttach', {
 
 -- configure used language servers
 
-vim.lsp.enable('ansiblels')
+-- vim.lsp.enable('ansiblels')
 
 vim.lsp.config('clangd', {
   cmd = { 'clangd', '--query-driver', '/home/morgan/.platformio/packages/*' }
@@ -141,6 +150,7 @@ vim.lsp.config('eslint', {
   end,
 })
 vim.lsp.enable('eslint')
+vim.lsp.enable('helm_ls')
 
 vim.lsp.config('jsonls', {
   settings = {
@@ -218,7 +228,7 @@ vim.lsp.config('verible', {
 })
 vim.lsp.enable('verible')
 
-vim.lsp.enable('yamlls')
+-- vim.lsp.enable('yamlls')
 
 -- configure better diagnostics
 vim.lsp.handlers["textDocument/publishDiagnostics"] = vim.lsp.with(
