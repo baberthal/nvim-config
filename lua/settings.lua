@@ -217,6 +217,14 @@ vim.api.nvim_create_autocmd("FileType", {
     vim.o.expandtab = false
   end
 })
+vim.api.nvim_create_autocmd("FileType", {
+  pattern = { "yaml.ansible" },
+  group = ft,
+  desc = "Disable copilot for ansible yaml files",
+  callback = function()
+    vim.b.copilot_enabled = false
+  end
+})
 
 local vimenter = vim.api.nvim_create_augroup("jml.vimenter", { clear = true })
 vim.api.nvim_create_autocmd("VimEnter", {

@@ -109,7 +109,7 @@ vim.api.nvim_create_autocmd('LspAttach', {
 
 -- configure used language servers
 
--- vim.lsp.enable('ansiblels')
+vim.lsp.enable('ansiblels')
 
 vim.lsp.config('clangd', {
   cmd = { 'clangd', '--query-driver', '/home/morgan/.platformio/packages/*' }
