@@ -150,6 +150,7 @@ vim.lsp.config('eslint', {
   end,
 })
 vim.lsp.enable('eslint')
+vim.lsp.enable('gopls')
 vim.lsp.enable('helm_ls')
 
 vim.lsp.config('jsonls', {
@@ -228,7 +229,26 @@ vim.lsp.config('verible', {
 })
 vim.lsp.enable('verible')
 
--- vim.lsp.enable('yamlls')
+vim.lsp.config('yamlls', {
+  settings = {
+    redhat = {
+      telemetry = {
+        enabled = false,
+      },
+    },
+    yaml = {
+      format = {
+        enable = false,
+      },
+      schemaStore = {
+        enable = false,
+        url = "",
+      },
+      schemas = require 'schemastore'.yaml.schemas(),
+    },
+  },
+})
+vim.lsp.enable('yamlls')
 
 -- configure better diagnostics
 vim.lsp.handlers["textDocument/publishDiagnostics"] = vim.lsp.with(
