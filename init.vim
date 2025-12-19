@@ -34,7 +34,7 @@ Plug 'hrsh7th/nvim-cmp'
 Plug 'b0o/schemastore.nvim'
 Plug 'lbrayner/vim-rzip'
 Plug 'github/copilot.vim'
-Plug 'olimorris/codecompanion.nvim'
+Plug 'olimorris/codecompanion.nvim', { 'tag': 'v17.33.0' }
 Plug 'ravitemer/mcphub.nvim', { 'do': 'npm i -g --prefix ~/.local mcp-hub@latest' }
 
 Plug 'nvim-lualine/lualine.nvim'
