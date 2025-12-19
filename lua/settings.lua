@@ -166,6 +166,16 @@ vim.api.nvim_create_autocmd({ "InsertLeave", "BufNewFile" }, {
     vim.o.relativenumber = true
   end
 })
+vim.api.nvim_create_autocmd({ "BufRead", "BufNewFile" }, {
+  pattern = { "*.sql" },
+  group = general,
+  callback = function()
+    local current_file = vim.fn.expand("%:p")
+    if current_file:match("/models/") or current_file:match("/macros/") then
+      vim.bo.filetype = "sql.jinja"
+    end
+  end,
+})
 
 vim.api.nvim_create_autocmd("BufWritePre", {
   pattern = { "*" },
@@ -266,8 +276,19 @@ vim.api.nvim_create_autocmd("ColorScheme", {
   end,
 })
 
+-- TODO: Modify this so it only adds yaml.ansible for files under a root
+-- directory that contains ansible.cfg.
 vim.filetype.add({
   extension = {
-    yml = 'yaml.ansible'
-  }
+    yml = function(path, bufnr)
+      -- Check for ansible.cfg in current or parent directories
+      local ansible_cfg = vim.fs.root(path, 'ansible.cfg')
+      if ansible_cfg then
+        return 'yaml.ansible'
+      else
+        return 'yaml'
+      end
+    end,
+    bu = 'yaml',
+  },
 })
