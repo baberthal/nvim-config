@@ -78,7 +78,7 @@ end
 
 -- Global Variables
 vim.g.node_host_prog = '/usr/bin/node'
-vim.g.python3_host_prog = '/usr/bin/python3'
+vim.g.python3_host_prog = '/usr/bin/python'
 
 vim.g.python_indent = {
   open_paren = "&sw * 2",
@@ -276,6 +276,8 @@ vim.api.nvim_create_autocmd("ColorScheme", {
   end,
 })
 
+vim.api.nvim_set_hl(0, 'FloatBorder', { fg = '#586e75' })
+
 -- TODO: Modify this so it only adds yaml.ansible for files under a root
 -- directory that contains ansible.cfg.
 vim.filetype.add({
@@ -290,5 +292,13 @@ vim.filetype.add({
       end
     end,
     bu = 'yaml',
+  },
+  pattern = {
+    ['.*%.env%..*'] = 'sh',
+    ['Dockerfile.*'] = 'dockerfile',
+  },
+  filename = {
+    ['user-data'] = 'yaml',
+    ['meta-data'] = 'yaml',
   },
 })

@@ -1,16 +1,11 @@
 -- Set up nvim-cmp.
 local cmp = require 'cmp'
 
-
 cmp.setup({
   snippet = {
     expand = function(args)
       vim.fn["UltiSnips#Anon"](args.body) -- For `ultisnips` users.
     end,
-  },
-  window = {
-    completion = cmp.config.window.bordered(),
-    documentation = cmp.config.window.bordered(),
   },
   mapping = cmp.mapping.preset.insert({
     ['<C-g>'] = function()
@@ -27,12 +22,24 @@ cmp.setup({
     ['<C-y>'] = cmp.mapping.confirm({ select = true }), -- Accept currently selected item. Set `select` to `false` to only confirm explicitly selected items.
   }),
   sources = cmp.config.sources({
-    { name = 'nvim_lsp' },
+    {
+      name = 'nvim_lsp',
+      entry_filter = function(entry, ctx)
+        return require('cmp.types').lsp.CompletionItemKind[entry:get_kind()] ~= 'Text'
+      end
+    },
     { name = 'ultisnips' },
   }, {
-    { name = 'buffer' },
     { name = 'path' },
-  })
+    { name = 'buffer' },
+  }),
+  -- formatting = {
+  -- format = lspkind.cmp_format(),
+  -- },
+  window = {
+    completion = cmp.config.window.bordered(),
+    documentation = cmp.config.window.bordered(),
+  },
 })
 
 -- Set configuration for specific filetype.
@@ -41,11 +48,6 @@ cmp.setup.filetype('gitcommit', {
     { name = 'git' }, -- You can specify the `git` source if [you were installed it](https://github.com/petertriho/cmp-git).
   }, {
     { name = 'buffer' },
-  })
-})
-cmp.setup.filetype('codecompanion', {
-  sources = cmp.config.sources({
-    { name = 'codecompanion' },
   })
 })
 
@@ -238,7 +240,7 @@ vim.lsp.config('yamlls', {
     },
     yaml = {
       format = {
-        enable = false,
+        enable = true,
       },
       schemaStore = {
         enable = false,
