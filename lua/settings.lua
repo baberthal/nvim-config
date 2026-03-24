@@ -166,17 +166,6 @@ vim.api.nvim_create_autocmd({ "InsertLeave", "BufNewFile" }, {
     vim.o.relativenumber = true
   end
 })
-vim.api.nvim_create_autocmd({ "BufRead", "BufNewFile" }, {
-  pattern = { "*.sql" },
-  group = general,
-  callback = function()
-    local current_file = vim.fn.expand("%:p")
-    if current_file:match("/models/") or current_file:match("/macros/") then
-      vim.bo.filetype = "sql.jinja"
-    end
-  end,
-})
-
 vim.api.nvim_create_autocmd("BufWritePre", {
   pattern = { "*" },
   group = general,
@@ -273,6 +262,8 @@ vim.api.nvim_create_autocmd("ColorScheme", {
     vim.api.nvim_set_hl(0, "@keyword.directive.define.cpp", { link = "Include" })
     vim.api.nvim_set_hl(0, "@keyword.import", { link = "Include" })
     vim.api.nvim_set_hl(0, "@keyword.tsx", { link = "Identifier" })
+
+    vim.api.nvim_set_hl(0, "typescriptFuncCallArg", {})
   end,
 })
 
@@ -292,6 +283,13 @@ vim.filetype.add({
       end
     end,
     bu = 'yaml',
+    sql = function(path, bufnr)
+      local dbt_project = vim.fs.root(path, 'dbt_project.yml')
+      if dbt_project then
+        return 'sql.jinja'
+      end
+      return 'sql'
+    end
   },
   pattern = {
     ['.*%.env%..*'] = 'sh',
@@ -300,5 +298,18 @@ vim.filetype.add({
   filename = {
     ['user-data'] = 'yaml',
     ['meta-data'] = 'yaml',
+    ['vendor-data'] = 'yaml',
+    ['network-config'] = 'yaml',
   },
 })
+
+-- vim.api.nvim_create_autocmd({ "BufRead", "BufNewFile" }, {
+--   pattern = { "*.sql" },
+--   group = general,
+--   callback = function()
+--     local current_file = vim.fn.expand("%:p")
+--     if current_file:match("/models/") or current_file:match("/macros/") then
+--       vim.bo.filetype = "sql.jinja"
+--     end
+--   end,
+-- })

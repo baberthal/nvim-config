@@ -206,19 +206,19 @@ let g:UltiSnipsEditSplit = "context"
 let g:UltiSnipsEnableSnipMate = 0
 
 " Expand snippets with <tab>
-let g:UltiSnipsExpandTrigger = "<tab>"
+" let g:UltiSnipsExpandTrigger = "<tab>"
 
 " Jump to next placeholder with <tab>
 let g:UltiSnipsJumpForwardTrigger = "<tab>"
 
-" Jump to previous placeholder with <tab>
+" Jump to previous placeholder with <s-tab>
 let g:UltiSnipsJumpBackwardTrigger = "<s-tab>"
 
 " List snippets with <C-l> (insert mode only)
-let g:UltiSnipsListSnippets = "<C-l>"
+" let g:UltiSnipsListSnippets = "<C-l>"
 
-" Load custom snippets from ~/.vim/UltiSnips
-let g:UltiSnipsSnippetsDir = "~/.vim/UltiSnips"
+" Load custom snippets from ../UltiSnips
+let g:UltiSnipsSnippetsDir = stdpath("config") . "/UltiSnips"
 
 " Use jedi-style docstrings for python
 let g:ultisnips_python_style = 'jedi'
