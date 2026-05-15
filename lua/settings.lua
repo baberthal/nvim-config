@@ -77,7 +77,7 @@ elseif vim.fn.executable('ag') == 1 then
 end
 
 -- Global Variables
-vim.g.node_host_prog = '/usr/bin/node'
+-- vim.g.node_host_prog = '/usr/bin/node'
 vim.g.python3_host_prog = '/usr/bin/python'
 
 vim.g.python_indent = {
@@ -244,7 +244,7 @@ vim.api.nvim_create_autocmd("ColorScheme", {
   pattern = "solarized",
   desc = "redefine default highlight groups",
   callback = function()
-    vim.api.nvim_set_hl(0, '@lsp.type.property.javascript', {})
+    vim.api.nvim_set_hl(0, "@lsp.type.property.javascript", { link = "Constant" })
     vim.api.nvim_set_hl(0, "@lsp.type.variable", {})
     vim.api.nvim_set_hl(0, "@lsp.type.parameter", {})
     vim.api.nvim_set_hl(0, "@variable.builtin", { link = "Constant" })
@@ -289,7 +289,10 @@ vim.filetype.add({
         return 'sql.jinja'
       end
       return 'sql'
-    end
+    end,
+    container = 'systemd',
+    network = 'systemd',
+    volume = 'systemd',
   },
   pattern = {
     ['.*%.env%..*'] = 'sh',
