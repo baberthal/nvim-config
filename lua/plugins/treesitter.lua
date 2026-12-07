@@ -2,6 +2,7 @@
 local parsers = {
   "javascript",
   "jinja",
+  "kerboscript",
   "markdown",
   "markdown_inline",
   "python",
@@ -11,7 +12,25 @@ local parsers = {
   "vimdoc",
 }
 
+vim.api.nvim_create_autocmd('User', {
+  pattern = 'TSUpdate',
+  callback = function()
+    require('nvim-treesitter.parsers').kerboscript = {
+      install_info = {
+        path = '~/projects/tree-sitter-kerboscript',
+        generate = true,
+        queries = 'queries',
+      },
+    }
+  end,
+})
+
 require 'nvim-treesitter'.install(parsers)
+
+vim.api.nvim_create_autocmd('FileType', {
+  pattern = 'kerboscript',
+  callback = function() vim.treesitter.start() end,
+})
 
 -- vim.api.nvim_create_autocmd('FileType', {
 --   pattern = parsers,

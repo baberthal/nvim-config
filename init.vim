@@ -33,8 +33,8 @@ Plug 'mfussenegger/nvim-lint'
 Plug 'hrsh7th/nvim-cmp'
 Plug 'b0o/schemastore.nvim'
 Plug 'lbrayner/vim-rzip'
-Plug 'mason-org/mason.nvim'
-Plug 'mason-org/mason-lspconfig.nvim'
+Plug 'mason-org/mason.nvim', { 'branch': 'main' }
+Plug 'mason-org/mason-lspconfig.nvim', { 'branch': 'main' }
 " Plug 'github/copilot.vim'
 " Plug 'olimorris/codecompanion.nvim', { 'tag': 'v17.33.0' }
 " Plug 'ravitemer/mcphub.nvim', { 'do': 'npm i -g --prefix ~/.local mcp-hub@latest' }

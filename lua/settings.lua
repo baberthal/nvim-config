@@ -293,6 +293,7 @@ vim.filetype.add({
     container = 'systemd',
     network = 'systemd',
     volume = 'systemd',
+    ks = 'kerboscript',
   },
   pattern = {
     ['.*%.env%..*'] = 'sh',

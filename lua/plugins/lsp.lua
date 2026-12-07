@@ -1,7 +1,7 @@
 require('mason').setup()
 
 require('mason-lspconfig').setup({
-  ensure_installed = { "omnisharp" },
+  ensure_installed = { "omnisharp", "clangd" },
 })
 
 
@@ -31,7 +31,11 @@ vim.api.nvim_create_autocmd('LspAttach', {
 vim.lsp.enable('ansiblels')
 
 vim.lsp.config('clangd', {
-  cmd = { 'clangd', '--query-driver', '/home/morgan/.platformio/packages/*' }
+  cmd = {
+    'clangd',
+    '--background-index',
+    '--clang-tidy',
+  }
 })
 vim.lsp.enable('clangd')
 
@@ -110,6 +114,15 @@ vim.lsp.config('lua_ls', {
 })
 vim.lsp.enable('lua_ls')
 
+vim.lsp.config('omnisharp', {
+  settings = {
+    MsBuild = {
+      UseBundledOnly = false,
+    },
+  }
+})
+vim.lsp.enable('omnisharp')
+
 vim.lsp.config('pyright', {
   settings = {
     pyright = {
@@ -174,23 +187,10 @@ vim.lsp.enable('yamlls')
 
 -- configure better diagnostics
 -- TODO: this api is deprecated
-vim.lsp.handlers["textDocument/publishDiagnostics"] = vim.lsp.with(
-  vim.lsp.diagnostic.on_publish_diagnostics, {
-    -- Disable virtual_text
-    virtual_text = false,
-    -- Enable signs
-    signs = true,
-  }
-)
--- vim.lsp.handlers["textDocument/publishDiagnostics"] = vim.lsp.with(
---   vim.lsp.diagnostic.on_publish_diagnostics,
---   {
---     signs = true,
---     update_in_insert = false,
---     underline = true,
---   }
--- )
--- vim.diagnostic.open_float(0, { scope='line' })
+vim.diagnostic.config({
+  virtual_text = true,
+  signs = true,
+})
 
 -- configure diagnostics via nvim_lint
 local lint = require('lint')
